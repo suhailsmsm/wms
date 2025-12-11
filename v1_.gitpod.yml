@@ -1,0 +1,35 @@
+image: gitpod/workspace-full
+
+tasks:
+  - init: |
+      # Ensure Docker services available & start DB+Redis
+      docker-compose up -d
+      # Install backend deps and frontend deps
+      cd backend && npm ci
+      cd ../frontend && npm ci
+      # Run seed (safe to ignore failure if DB not ready yet)
+      cd ../backend && npm run seed || true
+    command: |
+      # Start backend and frontend (in background)
+      cd backend && npm run start:dev & 
+      cd ../frontend && npm run dev
+
+ports:
+  - port: 3000
+    onOpen: open-preview
+    visibility: public
+  - port: 3001
+    onOpen: open-preview
+    visibility: public
+  - port: 5432
+    onOpen: ignore
+    visibility: private
+  - port: 6379
+    onOpen: ignore
+    visibility: private
+
+vscode:
+  extensions:
+    - ms-azuretools.vscode-docker
+    - esbenp.prettier-vscode
+    - dbaeumer.vscode-eslint
